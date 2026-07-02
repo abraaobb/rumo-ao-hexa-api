@@ -1,3 +1,4 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.permissions import (
     AllowAny,
@@ -5,28 +6,30 @@ from rest_framework.permissions import (
     IsAuthenticatedOrReadOnly,
 )
 
-from core import models, serializers
+from core import filters, models, serializers
 
 
-class ModelViewSet(viewsets.ModelViewSet):
+class BaseViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
+    filter_backends = [DjangoFilterBackend]
 
 
-class TeamGroupViewSet(ModelViewSet):
+class TeamGroupViewSet(BaseViewSet):
     queryset = models.TeamGroup.objects.all()
     serializer_class = serializers.TeamGroupSerializer
+    filterset_class = filters.TeamGroupFilter
 
 
-class TeamViewSet(ModelViewSet):
+class TeamViewSet(BaseViewSet):
     queryset = models.Team.objects.all()
     serializer_class = serializers.TeamSerializer
 
 
-class PlayerViewSet(ModelViewSet):
+class PlayerViewSet(BaseViewSet):
     queryset = models.Player.objects.all()
     serializer_class = serializers.PlayerSerializer
 
 
-class CoachViewSet(ModelViewSet):
+class CoachViewSet(BaseViewSet):
     queryset = models.Coach.objects.all()
     serializer_class = serializers.CoachSerializer
